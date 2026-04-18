@@ -1,0 +1,894 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="WhatsAppChatApp.SiteMaster" %>
+
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <title>ChatApp</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --light-bg: #f5f7fa;
+            --chat-bg: #e9ecef;
+            --sidebar-bg: #ffffff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--chat-bg);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .main-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--sidebar-bg);
+        }
+
+        /* NEW WHATSAPP STYLE SIDE NAVIGATION */
+        .app-nav {
+            background: #f0f2f5;
+            width: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 0;
+            border-right: 1px solid #d1d1d1;
+            z-index: 100;
+        }
+
+        .nav-item-list {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            gap: 15px;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #54656f;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: #e9edef;
+            color: #111b21;
+        }
+
+        .nav-item.active {
+            background: #e9edef;
+            color: #111b21;
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 20px;
+            background: #00a884;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .nav-item-bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: #25d366;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #f0f2f5;
+        }
+        
+        .sidebar {
+            background: white;
+            border-right: 1px solid #ddd;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Profile Sidebar Slide-over */
+        .profile-sidebar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        .profile-sidebar.show {
+            transform: translateX(0);
+        }
+        .profile-image-wrapper:hover .profile-image-overlay {
+            opacity: 1 !important;
+        }
+        
+        .sidebar-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-header h5 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        
+        .sidebar-header h5 i {
+            margin-right: 10px;
+            font-size: 22px;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.6);
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .sidebar-search {
+            padding: 10px;
+            background: white;
+            border-bottom: none;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 8px 15px 8px 40px;
+            border: none;
+            border-radius: 8px;
+            background: #f0f2f5;
+            font-size: 14px;
+            color: #111b21;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            background: white;
+            border-bottom: 2px solid #00a884;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #54656f;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            padding: 0 10px 10px 10px;
+            background: white;
+            border-bottom: 1px solid #f0f0f0;
+            overflow-x: auto;
+        }
+
+        .filter-buttons::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-btn {
+            background: #f0f2f5;
+            border: none;
+            border-radius: 15px;
+            padding: 6px 14px;
+            font-size: 13px;
+            color: #54656f;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active {
+            background: #e7fce3;
+            color: #008069;
+        }
+
+        .filter-btn:hover:not(.active) {
+            background: #e9edef;
+        }
+        
+        .users-list {
+            flex: 1;
+            overflow-y: auto; /* enable vertical scrolling */
+            overflow-x: hidden;
+            background: white;
+            padding-right: 2px; /* slight padding so scrollbar floats slightly off edge */
+        }
+        
+        .users-list::-webkit-scrollbar {
+            width: 8px; /* Slightly thicker track for floating thumb */
+        }
+        
+        .users-list::-webkit-scrollbar-track {
+            background: transparent; /* Invisible track */
+        }
+        
+        .users-list::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 0, 0, 0.2); /* Semi-transparent modern grey */
+            border-radius: 10px; /* Fully rounded caps */
+        }
+        
+        .users-list::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(0, 0, 0, 0.3); /* Darkens on hover */
+        }
+        
+        .user-item {
+            padding: 15px 18px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: #000;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        
+        .user-item:hover {
+            background: #f5f5f5;
+        }
+        
+        .user-item.active {
+            background: #ebebeb;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .user-info {
+            flex: 1;
+            margin-left: 15px;
+            min-width: 0;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #000;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .user-phone {
+            font-size: 13px;
+            color: #667781;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .user-phone i {
+            font-size: 11px;
+        }
+        
+        .chat-area {
+            flex: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--chat-bg);
+        }
+        
+        .no-users {
+            padding: 30px 20px;
+            text-align: center;
+            color: #999;
+        }
+        
+        .no-users i {
+            font-size: 50px;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+        
+        .section-title {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            font-size: 13px;
+            font-weight: 700;
+            color: #666;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-add-group {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .group-avatar {
+            background: linear-gradient(135deg, #f59e0b 0%, #4d44ef 100%);
+        }
+
+        /* Dark Theme overrides */
+        body.dark-theme {
+            --chat-bg: #0b141a;
+            --sidebar-bg: #111b21;
+            background: var(--chat-bg);
+            color: #e9edef;
+        }
+        body.dark-theme .app-nav { 
+            background: #202c33; border-right-color: #313d45;
+
+        }
+        body.dark-theme .nav-item {
+            color: #aebac1;
+
+        }
+        body.dark-theme .nav-item:hover, body.dark-theme .nav-item.active { 
+            background: #374045; color: #e9edef; 
+
+        }
+        body.dark-theme .sidebar {
+            background: var(--sidebar-bg); border-right-color: #313d45; 
+
+        }
+        body.dark-theme .sidebar-header {
+            background: #202c33 !important; color: #e9edef !important;
+
+        }
+        body.dark-theme .profile-sidebar-body {
+            background: #111b21 !important; color: #e9edef !important;
+
+        }
+        body.dark-theme .sidebar-search {
+            background: #111b21;
+
+        }
+        body.dark-theme .search-box input { 
+            background: #202c33; color: #e9edef;
+
+        }
+        body.dark-theme .search-box input:focus { 
+            background: #2a3942; border-bottom: 2px solid #00a884; 
+
+        }
+        body.dark-theme .filter-buttons, body.dark-theme .px-3.pb-2.pt-1.d-flex.gap-2.bg-white { 
+            background: #111b21 !important; border-bottom-color: #202c33 !important;
+
+        }
+        body.dark-theme .filter-btn { 
+            background: #202c33; color: #aebac1;
+
+        }
+        body.dark-theme .filter-btn.active {
+            background: #0a332c; color: #00a884; 
+
+        }
+        body.dark-theme .users-list {
+            background: #111b21; 
+
+        }
+        body.dark-theme .user-item { 
+            border-bottom-color: #202c33; color: #e9edef;
+
+        }
+        body.dark-theme .user-item:hover {
+            background: #202c33; 
+
+        }
+        body.dark-theme .user-name {
+            color: #e9edef;
+
+        }
+        body.dark-theme .profile-info-section { 
+            background: #111b21 !important; color: #e9edef !important; box-shadow: none !important; border-bottom: 10px solid #0b141a; }
+        body.dark-theme .profile-info-section span { color: #8696a0 !important; }
+        body.dark-theme .profile-info-section .fas:not(.fa-check) { color: #8696a0 !important; }
+        body.dark-theme .profile-info-section label { color: #e9edef !important; }
+        body.dark-theme .profile-sidebar { background: #111b21; }
+        body.dark-theme .modal-content { background: #202c33; color: #e9edef; }
+        body.dark-theme .modal-header { border-bottom-color: #313d45; }
+        body.dark-theme .modal-footer { border-top-color: #313d45; border-bottom: none; }
+        body.dark-theme .form-control { background: #2a3942; border-color: #313d45; color: #e9edef; }
+        body.dark-theme .form-control:focus { background: #2a3942; color: #e9edef; }
+        body.dark-theme .user-selection-container { border-color: #313d45 !important; }
+        body.dark-theme .border-bottom { border-bottom-color: #313d45 !important; }
+        body.dark-theme .text-muted { color: #8696a0 !important; }
+
+        /* Dark Theme overrides for Chat component */
+        body.dark-theme .chat-header { background: #202c33 !important; border-bottom: 1px solid #313d45 !important; }
+        body.dark-theme .chat-user-name { color: #e9edef !important; }
+        body.dark-theme .chat-header-info:hover { background: rgba(255,255,255,0.05) !important; }
+        body.dark-theme .chat-action-btn { color: #aebac1; }
+        body.dark-theme .chat-action-btn:hover { background: rgba(255,255,255,0.08); color: #e9edef; }
+        body.dark-theme .chat-messages-wrapper, body.dark-theme .chat-messages-container { background-color: #0b141a !important; }
+        body.dark-theme .chat-messages-container { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="%230b141a" width="100" height="100"/><path fill="%23ffffff" fill-opacity="0.03" d="M0 0h50v50H0z"/></svg>') !important; }
+        body.dark-theme .message-bubble.sent { background: #005c4b !important; }
+        body.dark-theme .message-bubble.received { background: #202c33 !important; }
+        body.dark-theme .message-text { color: #e9edef !important; }
+        body.dark-theme .message-time { color: rgba(255,255,255,0.6) !important; }
+        body.dark-theme .message-input-area { background: #202c33 !important; border-top: 1px solid #313d45; box-shadow: none !important; }
+        body.dark-theme .message-input-area .form-control { background: #2a3942 !important; color: #e9edef !important; border: none !important; }
+        body.dark-theme .btn-send { background: #00a884 !important; color: #111b21 !important; box-shadow: none !important; }
+        body.dark-theme .btn-send:hover { background: #02c098 !important; }
+        body.dark-theme .no-messages p { color: #8696a0 !important; }
+        body.dark-theme .no-messages i { color: #313d45 !important; }
+
+        @media (max-width: 768px) {
+            .app-nav {
+                flex-direction: row;
+                width: 100%;
+                height: 60px;
+                border-right: none;
+                border-top: 1px solid #d1d1d1;
+                padding: 0 10px;
+                position: absolute;
+                bottom: 0;
+                z-index: 1000;
+            }
+
+            .nav-item-list {
+                flex-direction: row;
+                justify-content: space-around;
+            }
+
+            .nav-item-bottom {
+                display: none;
+            }
+
+            .sidebar {
+                max-width: 100%;
+                position: absolute;
+                z-index: 1000;
+                display: none;
+                height: calc(100vh - 60px); 
+            }
+            
+            .sidebar.show {
+                display: flex;
+            }
+            
+            .chat-area {
+                width: 100%;
+                height: calc(100vh - 60px);
+            }
+        }
+    </style>
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <asp:ScriptManager ID="ScriptManager1" runat="server" />
+        <div class="main-container">
+            
+            <!-- App Navigation sidebar (Extreme Left) -->
+            <div class="app-nav">
+                <div class="nav-item-list">
+                    <a href="Dashboard.aspx" class="nav-item active" title="Chats">
+                        <i class="fas fa-comment-alt" style="font-size: 20px;"></i>
+                        <span class="nav-badge">13</span>
+                    </a>
+                    <a href="javascript:void(0);" class="nav-item" title="Profile" onclick="toggleProfileSidebar()">
+                        <i class="fas fa-user-circle" style="font-size: 28px;"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar">
+            
+                <!-- Profile/Settings Panel (Slide Over) -->
+                <div id="profileSidebar" class="profile-sidebar">
+                    <div class="sidebar-header" style="background: white; color: #111b21; border-bottom: none; box-shadow: none; justify-content: flex-start; gap: 20px; padding: 25px 20px 15px 20px;">
+                        <i class="fas fa-arrow-left" style="cursor: pointer; font-size: 20px;" onclick="toggleProfileSidebar()"></i>
+                        <h5 style="font-weight: 700; font-size: 22px; margin: 0;">Profile</h5>
+                    </div>
+                    <div class="profile-sidebar-body" style="background: #f0f2f5; height: calc(100vh - 65px); overflow-y: auto;">
+                        <div class="profile-image-container" style="display: flex; justify-content: center; padding: 30px 0;">
+                            <div class="profile-image-wrapper" style="position: relative; width: 200px; height: 200px; border-radius: 50%; overflow: hidden; cursor: pointer;" onclick="document.getElementById('<%= fuProfileImage.ClientID %>').click();">
+                                <asp:Image ID="imgProfile" runat="server" ImageUrl="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png" style="width: 100%; height: 100%; object-fit: cover;" />
+                                <div class="profile-image-overlay" style="position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(84,101,111,0.8); color:white; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; transition:opacity 0.2s;">
+                                    <i class="fas fa-camera" style="font-size: 24px; margin-bottom: 10px;"></i>
+                                    <span style="font-size: 12px; text-align: center;">CHANGE<br/>PROFILE PHOTO</span>
+                                </div>
+                            </div>
+                            <asp:FileUpload ID="fuProfileImage" runat="server" style="display:none;" onchange="document.getElementById('btnUploadImage').click();" />
+                            <asp:Button ID="btnUploadImage" ClientIDMode="Static" runat="server" style="display:none;" />
+                        </div>
+
+                        <div class="profile-info-section" style="background: white; padding: 14px 30px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+                            <span style="color: #008069; font-size: 14px; margin-bottom: 15px; display: block;">Your name</span>
+                            <asp:UpdatePanel ID="upProfileName" runat="server" UpdateMode="Conditional">
+                                <ContentTemplate>
+                                    <asp:Panel ID="pnlViewUserName" runat="server" style="display: flex; justify-content: space-between; align-items: center; color: #111b21; font-size: 17px;">
+                                        <asp:Label ID="lblProfileUserName" runat="server"></asp:Label>
+                                        <asp:LinkButton ID="btnEditProfileName" runat="server" OnClick="btnEditProfileName_Click" CausesValidation="false">
+                                            <i class="fas fa-pen" style="color: #54656f; cursor: pointer; font-size: 14px;"></i>
+                                        </asp:LinkButton>
+                                    </asp:Panel>
+                                    <asp:Panel ID="pnlEditUserName" runat="server" Visible="false" style="display: flex; justify-content: space-between; align-items: center;">
+                                        <asp:TextBox ID="txtEditUserName" runat="server" style="border:none; border-bottom:2px solid #00a884; font-size:17px; width:85%; outline:none; background:transparent; border-radius:0;"></asp:TextBox>
+                                        <asp:LinkButton ID="btnSaveProfileName" runat="server" OnClick="btnSaveProfileName_Click" CausesValidation="false">
+                                            <i class="fas fa-check" style="color: #008069; cursor: pointer; font-size: 18px;"></i>
+                                        </asp:LinkButton>
+                                    </asp:Panel>
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
+                            <span style="color: #54656f; font-size: 14px; margin-top: 15px; display: block; line-height: 20px;">This is not your username or pin. This name will be visible to your WhatsApp contacts.</span>
+                        </div>
+
+                        <div class="profile-info-section" style="background: white; padding: 14px 30px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+                            <span style="color: #008069; font-size: 14px; margin-bottom: 15px; display: block;">About</span>
+                            <asp:UpdatePanel ID="upProfileBio" runat="server" UpdateMode="Conditional">
+                                <ContentTemplate>
+                                    <asp:Panel ID="pnlViewBio" runat="server" style="display: flex; justify-content: space-between; align-items: center; color: #111b21; font-size: 16px;">
+                                        <asp:Label ID="lblProfileBio" runat="server" Text="Available"></asp:Label>
+                                        <asp:LinkButton ID="btnEditProfileBio" runat="server" OnClick="btnEditProfileBio_Click" CausesValidation="false">
+                                            <i class="fas fa-pen" style="color: #54656f; cursor: pointer; font-size: 14px;"></i>
+                                        </asp:LinkButton>
+                                    </asp:Panel>
+                                    <asp:Panel ID="pnlEditBio" runat="server" Visible="false" style="display: flex; justify-content: space-between; align-items: center;">
+                                        <asp:TextBox ID="txtEditBio" runat="server" style="border:none; border-bottom:2px solid #00a884; font-size:16px; width:85%; outline:none; background:transparent; border-radius:0;"></asp:TextBox>
+                                        <asp:LinkButton ID="btnSaveProfileBio" runat="server" OnClick="btnSaveProfileBio_Click" CausesValidation="false">
+                                            <i class="fas fa-check" style="color: #008069; cursor: pointer; font-size: 18px;"></i>
+                                        </asp:LinkButton>
+                                    </asp:Panel>
+                                </ContentTemplate>
+                            </asp:UpdatePanel>
+                        </div>
+
+                        <div class="profile-info-section" style="background: white; padding: 14px 30px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+                            <span style="color: #008069; font-size: 14px; margin-bottom: 15px; display: block;">Theme</span>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <divr class="form-check">
+                                    <input class="form-check-input" type="radio" name="themeOptions" id="themeDefault" value="default" onchange="changeTheme('default')" checked>
+                                    <label class="form-check-label" for="themeDefault" style="color: #111b21; font-size: 16px;">Default (Light)</label>
+                                </divr>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="themeOptions" id="themeDark" value="dark" onchange="changeTheme('dark')">
+                                    <label class="form-check-label" for="themeDark" style="color: #111b21; font-size: 16px;">Dark</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-info-section" style="background: white; padding: 14px 30px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); cursor:pointer;">
+                            <asp:LinkButton ID="btnLogout" runat="server" OnClick="btnLogout_Click" CausesValidation="false" style="color: #ea0038; font-size: 17px; text-decoration: none; display: flex; align-items: center; gap: 15px; width: 100%;">
+                                <i class="fas fa-sign-out-alt" style="font-size:20px;"></i> Log out
+                            </asp:LinkButton>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-header" style="background: white; color: #111b21; border-bottom: none; box-shadow: none;">
+                    <h5 style="font-weight: 700; font-size: 22px;">
+                        Chats
+                    </h5>
+                    <div style="display: flex; gap: 20px; color: #54656f;">
+                        <i class="fas fa-edit" style="cursor: pointer; font-size: 20px;" title="New Chat" data-bs-toggle="modal" data-bs-target="#createGroupModal"></i>
+                        <i class="fas fa-ellipsis-v" style="cursor: pointer; font-size: 20px;" title="Menu"></i>
+                    </div>
+                </div>
+                
+                <div class="sidebar-search">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="txtSearchUsers" placeholder="Search or start a new chat" onkeyup="reapplyCurrentFilter()">
+                    </div>
+                </div>
+
+                <div class="px-3 pb-2 pt-1 d-flex gap-2 bg-white" style="border-bottom: 1px solid #f0f0f0; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-sm btn-success rounded-pill filter-btn px-3 fw-bold text-white shadow-sm" onclick="applyFilter('all', this)" id="btnFilterAll">All</button>
+                    <button type="button" class="btn btn-sm btn-light rounded-pill filter-btn px-3 fw-bold border shadow-sm" onclick="applyFilter('groups', this)" id="btnFilterGroup">Groups</button>
+                    <button type="button" class="btn btn-sm btn-light rounded-pill filter-btn px-3 fw-bold border shadow-sm" onclick="applyFilter('favourites', this)" id="btnFilterFav">Favourites</button>
+                </div>
+
+                <div class="users-list">
+                    <asp:UpdatePanel ID="upSidebar" runat="server" UpdateMode="Conditional">
+                        <ContentTemplate>
+                            <!-- Groups Section -->
+                            <asp:Repeater ID="rptGroups" runat="server">
+                                <ItemTemplate>
+                                    <div class="user-item" data-isgroup="true" onclick="window.location.href='Chat.aspx?group=<%# Eval("GroupID") %>';">
+                                        <div class="user-avatar group-avatar">
+                                            <i class="fas fa-users" style="font-size: 20px;"></i>
+                                        </div>
+                                        <div class="user-info">
+                                            <div class="user-name" style="display: flex; justify-content: space-between;">
+                                                <span><%# Eval("GroupName") %></span>
+                                                <span style="font-size: 11px; color: #667781; font-weight: normal;"></span>
+                                            </div>
+                                            <div class="user-phone">
+                                                <i class="fas fa-users"></i> Group Chat
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
+
+                            <!-- Users Section -->
+                            <asp:Repeater ID="rptUsers" runat="server" OnItemCommand="rptUsers_ItemCommand">
+                                <ItemTemplate>
+                                    <div class="user-item" data-isgroup="false" data-isfavorite='<%# Eval("IsFavorite").ToString().ToLower() %>' onclick="if(!event.target.closest('.fav-btn')) window.location.href='Chat.aspx?to=<%# Eval("UserID") %>';">
+                                        <div class="user-avatar">
+                                            <%# Eval("Username").ToString().Substring(0, 1).ToUpper() %>
+                                        </div>
+                                        <div class="user-info">
+                                            <div class="user-name" style="display: flex; justify-content: space-between;">
+                                                <span><%# Eval("Username") %></span>
+                                                <span style="font-size: 11px; color: #667781; font-weight: normal;"></span>
+                                            </div>
+                                            <div class="user-phone">
+                                                <i class="fas fa-check-double" style="color: #34b7f1;"></i>
+                                                <%# Eval("Phone") %>
+                                            </div>
+                                        </div>
+                                        <asp:LinkButton ID="btnToggleFav" runat="server" CommandName="ToggleFav" CommandArgument='<%# Eval("UserID") %>' CssClass="fav-btn" style="position: absolute; right: 15px; bottom: 15px; font-size: 16px; color: #ccc; z-index: 10;">
+                                            <i class='<%# Convert.ToBoolean(Eval("IsFavorite")) ? "fas fa-star" : "far fa-star" %>' style='<%# Convert.ToBoolean(Eval("IsFavorite")) ? "color: #f59e0b;" : "" %>'></i>
+                                        </asp:LinkButton>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
+                            <asp:Panel ID="pnlNoUsers" runat="server" Visible="false" CssClass="no-users">
+                                <i class="fas fa-users"></i>
+                                <p>No other users available</p>
+                            </asp:Panel>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </div>
+            </div>
+            
+            <div class="chat-area">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+            </div>
+        </div>
+
+        <!-- Create Group Modal -->
+        <div class="modal fade" id="createGroupModal" tabindex="-1" aria-labelledby="createGroupModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="createGroupModalLabel">Create New Group</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Group Name</label>
+                            <asp:TextBox ID="txtGroupName" runat="server" CssClass="form-control" placeholder="Enter group name"></asp:TextBox>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label d-flex justify-content-between align-items-center">
+                                <span>Select Members</span>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="chkSelectAll" onclick="selectAllMembers(this)">
+                                    <label class="form-check-label text-primary" for="chkSelectAll" style="font-size: 13px; cursor: pointer;">
+                                        Select All
+                                    </label>
+                                </div>
+                            </label>
+                            
+                            <div class="user-selection-container" style="max-height: 200px; overflow-y: auto; border: 1px solid #ced4da; border-radius: 0.375rem; padding: 5px;">
+                                <asp:Repeater ID="rptGroupMembers" runat="server">
+                                    <ItemTemplate>
+                                        <div class="form-check p-2 border-bottom" style="margin-left: 10px;">
+                                            <input class="form-check-input member-checkbox" type="checkbox" name="selectedMembers" value='<%# Eval("UserID") %>' id='member_<%# Eval("UserID") %>'>
+                                            <label class="form-check-label w-100" for='member_<%# Eval("UserID") %>' style="cursor: pointer;">
+                                                <strong><%# Eval("Username") %></strong> 
+                                                <small class="text-muted">(<%# Eval("Phone") %>)</small>
+                                            </label>
+                                        </div>
+                                    </ItemTemplate>
+                                </asp:Repeater>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <asp:Button ID="btnCreateGroup" runat="server" CssClass="btn btn-primary" Text="Create Group" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;" OnClick="btnCreateGroup_Click" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </form>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        var currentFilter = 'all';
+        function applyFilter(filterType, btn) {
+            currentFilter = filterType;
+            // update classes
+            document.querySelectorAll('.filter-btn').forEach(function(b) { 
+                b.classList.remove('btn-success', 'text-white'); 
+                b.classList.add('btn-light', 'border'); 
+            });
+            if (btn) {
+                btn.classList.add('btn-success', 'text-white');
+                btn.classList.remove('btn-light', 'border');
+            }
+            reapplyCurrentFilter();
+        }
+
+        function reapplyCurrentFilter() {
+            var items = document.querySelectorAll('.user-item');
+            if(!items) return;
+            
+            var searchText = document.getElementById('txtSearchUsers').value.toLowerCase();
+            
+            items.forEach(function(item) {
+                var isGroup = item.getAttribute('data-isgroup') === 'true';
+                var isFav = item.getAttribute('data-isfavorite') === 'true';
+                var nameElement = item.querySelector('.user-name span');
+                var itemName = nameElement ? nameElement.innerText.toLowerCase() : '';
+                
+                var matchesSearch = itemName.includes(searchText);
+                var matchesFilter = false;
+                
+                if (currentFilter === 'all') {
+                    matchesFilter = true;
+                } else if (currentFilter === 'groups') {
+                    matchesFilter = isGroup;
+                } else if (currentFilter === 'favourites') {
+                    matchesFilter = (!isGroup && isFav);
+                } else {
+                    matchesFilter = true;
+                }
+                
+                if (matchesSearch && matchesFilter) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        window.addEventListener('DOMContentLoaded', function() {
+            var savedTheme = localStorage.getItem('chatAppTheme');
+            if (savedTheme === 'dark') {
+                var darkRadio = document.getElementById('themeDark');
+                if (darkRadio) darkRadio.checked = true;
+                changeTheme('dark');
+            } else {
+                var defRadio = document.getElementById('themeDefault');
+                if (defRadio) defRadio.checked = true;
+                changeTheme('default');
+            }
+            reapplyCurrentFilter();
+        });
+
+        function changeTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-theme');
+                localStorage.setItem('chatAppTheme', 'dark');
+            } else {
+                document.body.classList.remove('dark-theme');
+                localStorage.setItem('chatAppTheme', 'default');
+            }
+        }
+        
+        // Re-apply filter after UpdatePanel refresh
+        var prmMaster = Sys.WebForms.PageRequestManager.getInstance();
+        if (prmMaster) {
+            prmMaster.add_endRequest(function() {
+                reapplyCurrentFilter();
+            });
+        }
+
+        function toggleProfileSidebar() {
+            var sidebar = document.getElementById('profileSidebar');
+            if (sidebar.classList.contains('show')) {
+                sidebar.classList.remove('show');
+            } else {
+                sidebar.classList.add('show');
+            }
+        }
+
+        function selectAllMembers(checkbox) {
+            var checkboxes = document.querySelectorAll('.member-checkbox');
+            checkboxes.forEach(function(cb) {
+                cb.checked = checkbox.checked;
+            });
+        }
+        
+        // Reset modal when opened
+        document.getElementById('createGroupModal').addEventListener('show.bs.modal', function () {
+            document.getElementById('<%= txtGroupName.ClientID %>').value = '';
+            document.getElementById('chkSelectAll').checked = false;
+            var checkboxes = document.querySelectorAll('.member-checkbox');
+            checkboxes.forEach(function(cb) {
+                cb.checked = false;
+            });
+        });
+    </script>
+</body>
+</html>
